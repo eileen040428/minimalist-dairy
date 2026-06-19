@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimal Diary & Calendar</title>
+  <!-- Google Fonts for premium sans-serif typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    
+    <!-- ========================================== -->
+    <!-- CALENDAR VIEW                              -->
+    <!-- ========================================== -->
+    <section id="calendar-view" class="view active">
+      <!-- Minimalist Header Bar -->
+      <header class="calendar-header">
+        <div class="header-left">
+          <span id="calendar-year-label" class="year-label">2026년</span>
+        </div>
+        <div class="header-center">
+          <button id="prev-month-btn" class="nav-btn" aria-label="이전 달">&larr;</button>
+          <span id="calendar-month-label" class="month-label">8월</span>
+          <button id="next-month-btn" class="nav-btn" aria-label="다음 달">&rarr;</button>
+        </div>
+        <div class="header-right">
+          <div class="monthly-summary">
+            <div class="summary-item expense">지출 <span id="monthly-expense">0</span>원</div>
+            <div class="summary-item income">수입 <span id="monthly-income">0</span>원</div>
+          </div>
+          <button id="open-search-btn" class="icon-btn" aria-label="검색">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button id="add-today-btn" class="icon-btn highlight" aria-label="오늘 기록 추가">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Calendar Body -->
+      <div class="calendar-container">
+        <!-- Weekday Headers -->
+        <div class="calendar-weekdays">
+          <div class="weekday sun">일</div>
+          <div class="weekday">월</div>
+          <div class="weekday">화</div>
+          <div class="weekday">수</div>
+          <div class="weekday">목</div>
+          <div class="weekday">금</div>
+          <div class="weekday sat">토</div>
+        </div>
+        <!-- Calendar Grid -->
+        <div id="calendar-grid" class="calendar-grid">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- DETAIL RECORD VIEW                         -->
+    <!-- ========================================== -->
+    <section id="detail-view" class="view">
+      <!-- Back Header -->
+      <header class="detail-header">
+        <button id="back-to-calendar-btn" class="back-btn" aria-label="캘린더로 돌아가기">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>캘린더</span>
+        </button>
+        <div class="detail-save-indicator">
+          <span id="save-status" class="save-status">저장 완료</span>
+        </div>
+      </header>
+
+      <div class="detail-content">
+        <!-- Top Centered Date Label -->
+        <div class="detail-date-section">
+          <h1 id="detail-date-title" class="detail-date-title">6월 19일</h1>
+          <p id="detail-year-subtitle" class="detail-year-subtitle">2026년</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 1. READ-ONLY VIEW MODE                     -->
+        <!-- ========================================== -->
+        <div id="detail-view-container" class="detail-mode-container active">
+          <!-- Diary Section -->
+          <section class="detail-section">
+            <h2 class="section-title">일기</h2>
+            <div class="input-card diary-view-card" id="view-diary-card">
+              <div id="view-diary-text" class="view-text-content"></div>
+              <div id="view-diary-photo" class="view-photo-content" style="display: none;">
+                <img id="view-photo-img" src="" alt="오늘의 사진">
+              </div>
+            </div>
+          </section>
+
+          <!-- Emotion Tracker Section -->
+          <section class="detail-section">
+            <h2 class="section-title">오늘의 감정</h2>
+            <div class="input-card" id="view-emotion-list">
+              <!-- Dynamically populated view-only emotion bars -->
+            </div>
+          </section>
+
+          <!-- To-do List Section -->
+          <section class="detail-section">
+            <h2 class="section-title">To-do List</h2>
+            <div class="input-card">
+              <ul id="view-todo-list" class="todo-view-list">
+                <!-- Dynamically populated view-only todos -->
+              </ul>
+            </div>
+          </section>
+
+          <!-- Financial Section (가계부) -->
+          <section class="detail-section">
+            <h2 class="section-title">가계부</h2>
+            <div class="input-card" id="view-budget-content">
+              <!-- Dynamically populated view-only budget -->
+            </div>
+          </section>
+          
+          <!-- Edit button at bottom -->
+          <button id="detail-edit-btn" class="pink-btn">입력/수정</button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. EDITABLE MODE                           -->
+        <!-- ========================================== -->
+        <div id="detail-edit-container" class="detail-mode-container">
+          <!-- Diary Section -->
+          <section class="detail-section">
+            <h2 class="section-title">일기</h2>
+            <div class="input-card diary-input-card">
+              <div class="diary-textarea-container">
+                <textarea id="diary-textarea" placeholder="오늘 하루는 어땠나요? 자유롭게 기록해보세요" rows="6"></textarea>
+              </div>
+              <div class="diary-photo-container">
+                <div class="photo-upload-box" id="photo-card">
+                  <input type="file" id="photo-input" accept="image/*" style="display: none;">
+                  <div id="photo-empty-state" class="photo-empty-state">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span class="photo-upload-text">사진도 함께<br>기록해보세요!</span>
+                  </div>
+                  <div id="photo-preview-container" class="photo-preview-container" style="display: none;">
+                    <img id="photo-preview-img" src="" alt="오늘의 사진">
+                    <button id="photo-delete-btn" class="photo-delete-btn" aria-label="사진 삭제">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Emotion Tracker Section -->
+          <section class="detail-section">
+            <h2 class="section-title">오늘의 감정</h2>
+            <div class="input-card emotion-card">
+              <!-- Slider 1 -->
+              <div class="emotion-row">
+                <span class="emotion-emoji">😁</span>
+                <div class="slider-wrapper">
+                  <input type="range" id="emotion-happy" min="0" max="10" step="1" value="0" class="emotion-slider">
+                  <div class="slider-track-ticks">
+                    <span>0</span>
+                    <span>5</span>
+                    <span>10</span>
+                  </div>
+                </div>
+                <span class="emotion-value" id="val-happy">0</span>
+              </div>
+              <!-- Slider 2 -->
+              <div class="emotion-row">
+                <span class="emotion-emoji">😭</span>
+                <div class="slider-wrapper">
+                  <input type="range" id="emotion-sad" min="0" max="10" step="1" value="0" class="emotion-slider">
+                  <div class="slider-track-ticks">
+                    <span>0</span>
+                    <span>5</span>
+                    <span>10</span>
+                  </div>
+                </div>
+                <span class="emotion-value" id="val-sad">0</span>
+              </div>
+              <!-- Slider 3 -->
+              <div class="emotion-row">
+                <span class="emotion-emoji">😡</span>
+                <div class="slider-wrapper">
+                  <input type="range" id="emotion-angry" min="0" max="10" step="1" value="0" class="emotion-slider">
+                  <div class="slider-track-ticks">
+                    <span>0</span>
+                    <span>5</span>
+                    <span>10</span>
+                  </div>
+                </div>
+                <span class="emotion-value" id="val-angry">0</span>
+              </div>
+              <!-- Slider 4 -->
+              <div class="emotion-row">
+                <span class="emotion-emoji">😍</span>
+                <div class="slider-wrapper">
+                  <input type="range" id="emotion-love" min="0" max="10" step="1" value="0" class="emotion-slider">
+                  <div class="slider-track-ticks">
+                    <span>0</span>
+                    <span>5</span>
+                    <span>10</span>
+                  </div>
+                </div>
+                <span class="emotion-value" id="val-love">0</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- To-do List Section -->
+          <section class="detail-section">
+            <h2 class="section-title">To-do List</h2>
+            <div class="input-card todo-card">
+              <div class="todo-fixed-list">
+                <div class="todo-fixed-item">
+                  <input type="checkbox" id="todo-check-0" class="todo-fixed-checkbox">
+                  <input type="text" id="todo-text-0" class="todo-fixed-input" placeholder="할 일을 입력하세요">
+                </div>
+                <div class="todo-fixed-item">
+                  <input type="checkbox" id="todo-check-1" class="todo-fixed-checkbox">
+                  <input type="text" id="todo-text-1" class="todo-fixed-input" placeholder="할 일을 입력하세요">
+                </div>
+                <div class="todo-fixed-item">
+                  <input type="checkbox" id="todo-check-2" class="todo-fixed-checkbox">
+                  <input type="text" id="todo-text-2" class="todo-fixed-input" placeholder="할 일을 입력하세요">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Financial Section (가계부) -->
+          <section class="detail-section">
+            <h2 class="section-title">가계부</h2>
+            <div class="input-card budget-card">
+              <div class="budget-col">
+                <label for="budget-income">수입</label>
+                <div class="budget-input-wrapper">
+                  <input type="text" id="budget-income" class="budget-input" placeholder="0" data-type="income">
+                  <span class="currency-unit">원</span>
+                </div>
+              </div>
+              <div class="budget-col">
+                <label for="budget-expense">지출</label>
+                <div class="budget-input-wrapper">
+                  <input type="text" id="budget-expense" class="budget-input" placeholder="0" data-type="expense">
+                  <span class="currency-unit">원</span>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+          <!-- Save button at bottom -->
+          <button id="detail-save-btn" class="pink-btn">저장</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SEARCH SEARCH WINDOW                       -->
+    <!-- ========================================== -->
+    <div id="search-modal" class="search-modal">
+      <div class="search-modal-content">
+        <header class="search-header">
+          <h2>기록 검색</h2>
+          <button id="close-search-btn" class="close-btn" aria-label="검색 닫기">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+        <div class="search-input-wrapper">
+          <input type="text" id="search-input" placeholder="일기 내용 또는 가계부 항목 검색">
+          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <div id="search-results" class="search-results">
+          <!-- Dynamically populated list of matches -->
+          <div class="search-empty">검색어를 입력해보세요.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- App logic link -->
+  <script src="app.js"></script>
+</body>
+</html>
