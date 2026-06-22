@@ -88,10 +88,6 @@ input, textarea {
 /* ==========================================================================
    Calendar View Styles
    ========================================================================== */
-#calendar-view {
-  background-color: #fff5f6; /* 아주아주 연한 핑크색 */
-}
-
 .calendar-header {
   display: flex;
   align-items: center;
@@ -223,14 +219,14 @@ input, textarea {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  border-right: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-pink);
+  border-bottom: 1px solid var(--border-pink);
 }
 
 .calendar-day {
   background-color: var(--bg-primary);
-  border-left: 1px solid var(--border-color);
-  border-top: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-pink);
+  border-top: 1px solid var(--border-pink);
   aspect-ratio: 1 / 1.25;
   padding: 6px;
   position: relative;
