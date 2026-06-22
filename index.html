@@ -33,6 +33,13 @@
             <div class="summary-item expense">지출 <span id="monthly-expense">0</span>원</div>
             <div class="summary-item income">수입 <span id="monthly-income">0</span>원</div>
           </div>
+          <button id="open-stats-btn" class="icon-btn" aria-label="통계 리포트">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </button>
           <button id="open-search-btn" class="icon-btn" aria-label="검색">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -63,6 +70,27 @@
         <!-- Calendar Grid -->
         <div id="calendar-grid" class="calendar-grid">
           <!-- Dynamically populated by app.js -->
+        </div>
+
+        <!-- Utility Footer for Backup & Restore -->
+        <div class="calendar-utility-footer">
+          <button id="backup-btn" class="utility-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>백업 다운로드</span>
+          </button>
+          <button id="restore-btn" class="utility-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>백업 불러오기</span>
+          </button>
+          <input type="file" id="restore-input" accept=".json" style="display: none;">
         </div>
       </div>
     </section>
@@ -304,6 +332,63 @@
         <div id="search-results" class="search-results">
           <!-- Dynamically populated list of matches -->
           <div class="search-empty">검색어를 입력해보세요.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- STATISTICS MODAL                           -->
+    <!-- ========================================== -->
+    <div id="stats-modal" class="search-modal">
+      <div class="search-modal-content">
+        <header class="search-header">
+          <h2 id="stats-modal-title">8월 통계 리포트</h2>
+          <button id="close-stats-btn" class="close-btn" aria-label="통계 닫기">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </header>
+        <div class="stats-body" style="overflow-y: auto; padding-bottom: 20px;">
+          <!-- Emotion Tracker Statistics -->
+          <section class="detail-section" style="margin-bottom: 28px;">
+            <h3 class="section-title">이번 달의 감정</h3>
+            <div class="input-card" style="padding: 20px;">
+              <div id="dominant-emotion-text" style="font-size: 15px; font-weight: 600; text-align: center; color: var(--text-primary); margin-bottom: 20px; background-color: var(--accent-gray); padding: 12px; border-radius: 8px; border: 1px solid var(--border-pink);">
+                이번 달은 😁 기쁨이 가득한 한 달이었어요!
+              </div>
+              <div id="emotion-averages-list">
+                <!-- Dynamically populated monthly average gauge bars -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Financial Statistics (가계부) -->
+          <section class="detail-section" style="margin-bottom: 10px;">
+            <h3 class="section-title">이번 달의 가계부</h3>
+            <div class="input-card" style="padding: 20px;">
+              <div class="stats-budget-summary" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; font-size: 14px;">
+                  <span style="color: var(--text-secondary);">총 수입</span>
+                  <span id="stats-total-income" style="color: #34c759; font-weight: 600;">0원</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 14px;">
+                  <span style="color: var(--text-secondary);">총 지출</span>
+                  <span id="stats-total-expense" style="color: var(--accent-red); font-weight: 600;">0원</span>
+                </div>
+                <div style="border-top: 1px dashed var(--border-pink); margin: 4px 0;"></div>
+                <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700;">
+                  <span>순이익</span>
+                  <span id="stats-net-balance" style="color: var(--text-primary);">0원</span>
+                </div>
+              </div>
+              <div class="stats-progress-wrapper" style="height: 10px; background-color: var(--bg-secondary); border-radius: 6px; overflow: hidden; border: 1.5px solid var(--border-pink); position: relative;">
+                <div id="stats-budget-bar" style="height: 100%; background-color: var(--accent-red); width: 0%; transition: width 0.5s ease-out;"></div>
+              </div>
+              <div id="stats-budget-bar-label" style="font-size: 10px; color: var(--text-secondary); text-align: right; margin-top: 6px;">수입의 0% 지출 중</div>
+            </div>
+          </section>
         </div>
       </div>
     </div>

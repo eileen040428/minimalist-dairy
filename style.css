@@ -77,6 +77,7 @@ input, textarea {
 
 .view.active {
   display: block;
+  flex-grow: 1;
 }
 
 @keyframes fadeIn {
@@ -87,6 +88,10 @@ input, textarea {
 /* ==========================================================================
    Calendar View Styles
    ========================================================================== */
+#calendar-view {
+  background-color: #fff5f6; /* 아주아주 연한 핑크색 */
+}
+
 .calendar-header {
   display: flex;
   align-items: center;
@@ -342,6 +347,10 @@ input, textarea {
 /* ==========================================
    Detail View Styles
    ========================================== */
+#detail-view {
+  background-color: #ffffff;
+}
+
 .detail-header {
   display: flex;
   align-items: center;
@@ -1168,4 +1177,40 @@ input, textarea {
   color: var(--text-muted);
   text-align: center;
   padding: 8px 0;
+}
+
+/* ==========================================================================
+   Calendar Utility Footer (Backup / Restore)
+   ========================================================================== */
+.calendar-utility-footer {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--border-pink);
+}
+
+.utility-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-pink);
+  border-radius: 6px;
+  background-color: var(--bg-primary);
+  transition: all var(--transition-speed) var(--transition-curve);
+}
+
+.utility-btn:hover {
+  color: var(--text-primary);
+  background-color: #fff0f1;
+  border-color: var(--border-pink-focus);
+}
+
+.utility-btn svg {
+  color: #ffa6ac;
 }

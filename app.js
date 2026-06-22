@@ -45,7 +45,21 @@ const DOM = {
   viewContainer: document.getElementById('detail-view-container'),
   editContainer: document.getElementById('detail-edit-container'),
   editBtn: document.getElementById('detail-edit-btn'),
-  saveBtn: document.getElementById('detail-save-btn')
+  saveBtn: document.getElementById('detail-save-btn'),
+  backupBtn: document.getElementById('backup-btn'),
+  restoreBtn: document.getElementById('restore-btn'),
+  restoreInput: document.getElementById('restore-input'),
+  openStatsBtn: document.getElementById('open-stats-btn'),
+  closeStatsBtn: document.getElementById('close-stats-btn'),
+  statsModal: document.getElementById('stats-modal'),
+  statsModalTitle: document.getElementById('stats-modal-title'),
+  dominantEmotionText: document.getElementById('dominant-emotion-text'),
+  emotionAveragesList: document.getElementById('emotion-averages-list'),
+  statsTotalIncome: document.getElementById('stats-total-income'),
+  statsTotalExpense: document.getElementById('stats-total-expense'),
+  statsNetBalance: document.getElementById('stats-net-balance'),
+  statsBudgetBar: document.getElementById('stats-budget-bar'),
+  statsBudgetBarLabel: document.getElementById('stats-budget-bar-label')
 };
 
 // ==========================================
@@ -158,21 +172,25 @@ function compressAndSaveImage(file) {
 // LocalStorage Persistence & Auto-Save
 // ==========================================
 function loadFromLocalStorage() {
-  const data = localStorage.getItem(STORAGE_KEY);
-  if (data) {
-    try {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
       state.records = JSON.parse(data);
-    } catch (e) {
-      console.error("Failed to parse local storage data:", e);
+    } else {
       state.records = {};
     }
-  } else {
-    state.records = {};
+  } catch (e) {
+    console.warn("Failed to load from local storage (possibly sandboxed in iframe):", e);
+    if (!state.records) state.records = {};
   }
 }
 
 function saveToLocalStorage() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+  } catch (e) {
+    console.warn("Failed to save to local storage (possibly sandboxed in iframe):", e);
+  }
 }
 
 let saveTimeout = null;
@@ -187,6 +205,54 @@ function triggerAutoSave() {
     DOM.saveStatus.textContent = '저장 완료';
     DOM.saveStatus.classList.remove('saving');
   }, 400); // 400ms debounce
+}
+
+function backupData() {
+  try {
+    const dataStr = JSON.stringify(state.records, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const today = new Date();
+    const dateString = today.toISOString().split('T')[0];
+    const filename = `minimalist-diary-backup-${dateString}.json`;
+    
+    const tempLink = document.createElement('a');
+    tempLink.href = url;
+    tempLink.download = filename;
+    document.body.appendChild(tempLink);
+    tempLink.click();
+    document.body.removeChild(tempLink);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.error("Backup failed:", e);
+    alert("데이터 백업 도중 오류가 발생했습니다.");
+  }
+}
+
+function handleRestoreFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const importedData = JSON.parse(e.target.result);
+      
+      if (typeof importedData !== 'object' || importedData === null || Array.isArray(importedData)) {
+        throw new Error("올바른 백업 파일 형식이 아닙니다.");
+      }
+      
+      state.records = importedData;
+      saveToLocalStorage();
+      renderCalendar();
+      alert("데이터 복원이 성공적으로 완료되었습니다!");
+    } catch (err) {
+      console.error("Restore failed:", err);
+      alert("데이터 복원에 실패했습니다. 올바른 JSON 백업 파일인지 확인해주세요.");
+    }
+  };
+  reader.readAsText(file);
 }
 
 // ==========================================
@@ -698,6 +764,18 @@ function setupEventListeners() {
     performSearch(DOM.searchInput.value.trim());
   });
 
+  // Statistics setup
+  if (DOM.openStatsBtn && DOM.closeStatsBtn && DOM.statsModal) {
+    DOM.openStatsBtn.addEventListener('click', () => {
+      DOM.statsModal.classList.add('active');
+      renderStatsReport();
+    });
+
+    DOM.closeStatsBtn.addEventListener('click', () => {
+      DOM.statsModal.classList.remove('active');
+    });
+  }
+
   // Photo upload setup
   if (DOM.photoCard && DOM.photoInput) {
     DOM.photoCard.addEventListener('click', (e) => {
@@ -747,6 +825,13 @@ function setupEventListeners() {
         triggerAutoSave();
       }
     });
+  }
+
+  // Backup / Restore setup
+  if (DOM.backupBtn && DOM.restoreBtn && DOM.restoreInput) {
+    DOM.backupBtn.addEventListener('click', backupData);
+    DOM.restoreBtn.addEventListener('click', () => DOM.restoreInput.click());
+    DOM.restoreInput.addEventListener('change', handleRestoreFile);
   }
 }
 
@@ -840,6 +925,136 @@ function performSearch(query) {
     });
     
     DOM.searchResults.appendChild(item);
+  });
+}
+
+// ==========================================
+// Statistics Implementation
+// ==========================================
+function renderStatsReport() {
+  DOM.statsModalTitle.textContent = `${state.displayMonth}월 통계 리포트`;
+
+  let totalIncome = 0;
+  let totalExpense = 0;
+  let emotionCounts = { happy: 0, sad: 0, angry: 0, love: 0 };
+  let emotionTotals = { happy: 0, sad: 0, angry: 0, love: 0 };
+  let totalDaysWithRecords = 0;
+
+  const targetYearMonth = `${state.displayYear}-${String(state.displayMonth).padStart(2, '0')}`;
+
+  Object.keys(state.records).forEach(dateStr => {
+    if (dateStr.startsWith(targetYearMonth)) {
+      const record = state.records[dateStr];
+      if (record) {
+        let hasData = false;
+        
+        if (record.budget) {
+          totalIncome += record.budget.income || 0;
+          totalExpense += record.budget.expense || 0;
+          if (record.budget.income > 0 || record.budget.expense > 0) hasData = true;
+        }
+        
+        if (record.emotions) {
+          let hasEmotionData = false;
+          Object.keys(emotionTotals).forEach(key => {
+            const val = record.emotions[key] || 0;
+            if (val > 0) {
+              emotionTotals[key] += val;
+              emotionCounts[key]++;
+              hasEmotionData = true;
+            }
+          });
+          if (hasEmotionData) hasData = true;
+        }
+
+        if (record.diary && record.diary.trim() !== '') hasData = true;
+        if (record.todos && record.todos.some(t => t.text && t.text.trim() !== '')) hasData = true;
+
+        if (hasData) {
+          totalDaysWithRecords++;
+        }
+      }
+    }
+  });
+
+  const netBalance = totalIncome - totalExpense;
+  DOM.statsTotalIncome.textContent = `+${totalIncome.toLocaleString()}원`;
+  DOM.statsTotalExpense.textContent = `-${totalExpense.toLocaleString()}원`;
+  
+  if (netBalance > 0) {
+    DOM.statsNetBalance.textContent = `+${netBalance.toLocaleString()}원 이득`;
+    DOM.statsNetBalance.style.color = '#34c759';
+  } else if (netBalance < 0) {
+    DOM.statsNetBalance.textContent = `${netBalance.toLocaleString()}원 손실`;
+    DOM.statsNetBalance.style.color = 'var(--accent-red)';
+  } else {
+    DOM.statsNetBalance.textContent = `0원 (균형)`;
+    DOM.statsNetBalance.style.color = 'var(--text-primary)';
+  }
+
+  let percentage = 0;
+  if (totalIncome > 0) {
+    percentage = Math.round((totalExpense / totalIncome) * 100);
+  } else if (totalExpense > 0) {
+    percentage = 100;
+  }
+  DOM.statsBudgetBar.style.width = `${Math.min(percentage, 100)}%`;
+  DOM.statsBudgetBarLabel.textContent = totalIncome > 0 
+    ? `수입의 ${percentage}% 지출 중` 
+    : (totalExpense > 0 ? "수입이 없으나 지출이 있습니다." : "수입과 지출이 없습니다.");
+
+  if (percentage > 100) {
+    DOM.statsBudgetBar.style.backgroundColor = 'var(--accent-red)';
+  } else if (percentage > 70) {
+    DOM.statsBudgetBar.style.backgroundColor = '#ff9500';
+  } else {
+    DOM.statsBudgetBar.style.backgroundColor = '#ffa6ac';
+  }
+
+  const averages = { happy: 0, sad: 0, angry: 0, love: 0 };
+  Object.keys(averages).forEach(key => {
+    if (emotionCounts[key] > 0) {
+      averages[key] = parseFloat((emotionTotals[key] / emotionCounts[key]).toFixed(1));
+    }
+  });
+
+  let dominantEmotionKey = '';
+  let maxAvg = 0;
+  Object.keys(averages).forEach(key => {
+    if (averages[key] > maxAvg) {
+      maxAvg = averages[key];
+      dominantEmotionKey = key;
+    }
+  });
+
+  const emotionDetails = {
+    happy: { label: '😁 기쁨', phrase: '이번 달은 😁 기쁨과 웃음이 많았던 행복한 한 달이었어요!' },
+    sad: { label: '😭 슬픔', phrase: '이번 달은 😭 슬프거나 눈물 나는 일이 비교적 많았네요. 힘내세요!' },
+    angry: { label: '😡 분노', phrase: '이번 달은 😡 화나거나 답답한 순간이 잦았던 것 같아요. 다음 달은 더 평안하길 바라요.' },
+    love: { label: '😍 사랑', phrase: '이번 달은 😍 사랑스럽고 따뜻한 온기가 넘치는 예쁜 한 달이었어요!' }
+  };
+
+  if (maxAvg > 0 && dominantEmotionKey) {
+    DOM.dominantEmotionText.textContent = emotionDetails[dominantEmotionKey].phrase;
+    DOM.dominantEmotionText.style.display = 'block';
+  } else {
+    DOM.dominantEmotionText.textContent = "기록된 감정 데이터가 없어 통계를 낼 수 없습니다. 일기장에서 감정을 기록해 보세요!";
+  }
+
+  DOM.emotionAveragesList.innerHTML = '';
+  Object.keys(averages).forEach(key => {
+    const avg = averages[key];
+    const row = document.createElement('div');
+    row.className = 'emotion-view-row';
+    row.style.marginBottom = '14px';
+    row.innerHTML = `
+      <span class="emotion-view-label" style="width: 80px;">${emotionDetails[key].label}</span>
+      <div class="emotion-view-bar-bg" style="border: 1px solid var(--border-pink); height: 10px; border-radius: 6px; overflow: hidden; background-color: var(--bg-secondary);">
+        <div class="emotion-view-bar-fill" style="width: ${avg * 10}%; background-color: var(--border-pink-focus); height: 100%; border-radius: 6px; transition: width 0.5s ease-out;"></div>
+      </div>
+      <span class="emotion-view-val" style="width: 35px; text-align: right; font-weight: 700; font-size: 13px; color: var(--text-secondary);">${avg}점</span>
+    `;
+    DOM.emotionAveragesList.appendChild(row);
   });
 }
 
